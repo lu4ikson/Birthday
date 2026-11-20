@@ -1,5 +1,6 @@
 package com.lu4ikson.birthday;
 
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -39,15 +40,26 @@ public class BirthdayAlarmReceiver extends BroadcastReceiver {
         String title = isDayBefore ? "Завтра день рождения" : "Сегодня день рождения";
         String text = isDayBefore ? (name + " — завтра") : (name + " — сегодня!");
 
+        int notificationId = personId * 10 + (isDayBefore ? 0 : 1);
+
+        // Что открыть по нажатию на уведомление
+        Intent openAppIntent = new Intent(context, MainActivity.class);
+        openAppIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+        PendingIntent contentIntent = PendingIntent.getActivity(
+                context,
+                notificationId,
+                openAppIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationHelper.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(contentIntent)
                 .setAutoCancel(true);
-
-        int notificationId = personId * 10 + (isDayBefore ? 0 : 1);
-
         NotificationManagerCompat manager = NotificationManagerCompat.from(context);
         if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS)
                 == android.content.pm.PackageManager.PERMISSION_GRANTED) {
