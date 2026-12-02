@@ -102,7 +102,11 @@ public class AddPersonDialogFragment extends DialogFragment {
             public void onNothingSelected(android.widget.AdapterView<?> parent) {
             }
         });
-        updateDayPickerForMonth(spinnerMonth.getSelectedItemPosition());
+        java.time.LocalDate today = java.time.LocalDate.now();
+        int todayMonthIndex = today.getMonthValue() - 1;
+        spinnerMonth.setSelection(todayMonthIndex);
+        updateDayPickerForMonth(todayMonthIndex);   // сначала задаём максимум дней для месяца...
+        numberPickerDay.setValue(today.getDayOfMonth()); // ...и только потом выставляем день
 
         checkBoxYearKnown.setOnCheckedChangeListener((buttonView, isChecked) ->
                 editTextYear.setVisibility(isChecked ? View.VISIBLE : View.GONE));
@@ -153,7 +157,8 @@ public class AddPersonDialogFragment extends DialogFragment {
         editTextName.setText(args.getString(ARG_NAME));
 
         int month = args.getInt(ARG_MONTH);
-        spinnerMonth.setSelection(month - 1); // может вызвать onItemSelected, если значение меняется
+        spinnerMonth.setSelection(month - 1);
+        updateDayPickerForMonth(month - 1); // сначала максимум дней под месяц человека
 
         int day = args.getInt(ARG_DAY);
         numberPickerDay.setValue(day);
